@@ -12,10 +12,13 @@
 --sh-1:0 1px 2px rgba(16,20,26,.06),0 1px 3px rgba(16,20,26,.05);
 --sh-2:0 4px 14px rgba(16,20,26,.09);
 --sh-3:0 18px 50px rgba(16,20,26,.22);
-/* --tile-max is derived from --board-h so six rows plus their gaps always fit
-   inside the reserved board area: (360 - 5*6) / 6 = 55. Keeping these two in
-   step is what stops the keyboard moving when the word length changes. */
---gap:6px;--board-h:360px;--tile-max:55px;
+/* The board is sized from the space the screen has left once the bars and the
+   keyboard are placed (see .boardwrap), never from a fixed board height.
+   --tile-max only stops tiles getting silly on a tall monitor; 62px is the
+   size the NYT board uses. --key-h follows the screen height so a short phone
+   keeps room for six rows: 46px on an iPhone SE, 58px on anything taller. */
+--gap:6px;--tile-max:62px;--kgap:6px;
+--key-h:clamp(46px,7.6vh,58px);
 --z-board:1;--z-hint:2;--z-end:40;--z-nav:20;--z-sheet:900;--z-modal:1000;--z-toast:1100;--z-burst:1200;
 --ease:cubic-bezier(.2,.7,.3,1);
 color-scheme:light;
@@ -35,20 +38,39 @@ body.high-contrast{--green:#e8791f;--yellow:#5f9ff2;--accent:#b85a0e;--accent-2:
 html.wu-lock,body.wu-lock{overflow:hidden!important;}
 body.wu-lock{position:fixed;width:100%;left:0;right:0;}
 
+/* touch-action:manipulation removes the double-tap-to-zoom wait, so a key
+   answers the moment it is tapped, and two quick taps on one key type two
+   letters instead of zooming the page. */
 #wu-root{position:relative;max-width:100%;color:var(--text);
 font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
--webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;}
+-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
+touch-action:manipulation;-webkit-touch-callout:none;
+--shell-top:56px;}
+@supports (height:100svh){#wu-root{--key-h:clamp(46px,7.6svh,58px);}}
 #wu-root *{box-sizing:border-box;}
 #wu-root button,#wu-root input{font:inherit;}
 #wu-root svg{display:block;flex:none;}
 #wu-root button{-webkit-user-select:none;user-select:none;}
 
-#wu-root .app{position:relative;max-width:520px;margin:0 auto;padding:10px 12px 14px;
-display:flex;flex-direction:column;gap:10px;background:var(--bg);}
+/* ---- the app shell ----
+   One screen, like an installed game: bars at the top, keyboard at the
+   bottom where the thumbs are, and the board takes whatever height is left.
+   The height is fixed (screen minus the site header above it), so nothing the
+   game draws can push the article below it around, and the keyboard is never
+   below the fold. svh is the screen with the browser's bars showing, so the
+   keyboard stays visible when they are. */
+#wu-root .app{position:relative;max-width:520px;margin:0 auto;
+height:calc(100vh - var(--shell-top));height:calc(100svh - var(--shell-top));
+min-height:480px;max-height:920px;
+padding:8px 12px max(12px,env(safe-area-inset-bottom));
+display:flex;flex-direction:column;gap:8px;background:var(--bg);}
 
 /* ---- header ---- */
 #wu-root .app>*{flex:none;}
-#wu-root .topbar{display:flex;align-items:center;gap:10px;}
+#wu-root .topbar{display:flex;align-items:center;gap:10px;min-height:38px;}
+/* The menu button only exists for phones, where this bar replaces the site
+   header (see site.css). */
+#wu-root .icon.wu-menu{display:none;margin-left:-6px;}
 /* Inline-block, not flex with a gap — see .logo in site.css. The space between
    the two words has to be a real character, not layout. */
 #wu-root .wu-brand{display:inline-block;font-weight:800;
@@ -151,18 +173,30 @@ background:color-mix(in srgb,var(--accent) 14%,transparent);padding:3px 8px;bord
 line-height:1.4;flex:none;}
 
 /* ================= BOARD =================
-   Sized entirely in CSS from --len. Nothing measures the DOM, so the grid
-   never reflows or jumps as the word length changes. */
+   The board area is whatever height the shell has left (flex:1), and it is a
+   size container, so a tile is simply the largest square that fits six rows
+   down and --len columns across it:
+     tile = min(width / len, height / 6, --tile-max)   (gaps taken off first)
+   Nothing measures the DOM, so the grid never jumps; a longer word, a hint
+   line or the Versus scoreboard just makes the tiles a little smaller.
+   The first --tile is the fallback for browsers without container queries
+   (Safari before 16): sized from the screen width, capped at 52px. */
+#wu-root .app>.boardwrap{flex:1 1 0;min-height:0;}
 #wu-root .boardwrap{position:relative;z-index:var(--z-board);display:grid;place-items:center;
-height:var(--board-h);padding:0;margin-top:4px;}
-#wu-root .grid{--len:5;display:grid;gap:var(--gap);grid-template-rows:repeat(6,1fr);
-width:100%;
-max-width:calc(var(--len) * var(--tile-max) + (var(--len) - 1) * var(--gap));
-max-height:var(--board-h);margin-inline:auto;}
-#wu-root .row{display:grid;grid-template-columns:repeat(var(--len),1fr);gap:var(--gap);}
-#wu-root .tile{aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--tile-border);
-border-radius:6px;font-size:clamp(18px,6.4vw,30px);font-weight:750;text-transform:uppercase;
-line-height:1;background:transparent;transition:border-color .12s,background-color .12s;}
+padding:0;margin:0;container:wuboard/size;}
+#wu-root .grid{--len:5;
+--tile:min(calc((100vw - 40px - (var(--len) - 1) * var(--gap)) / var(--len)),52px);
+display:grid;gap:var(--gap);grid-template-rows:repeat(6,var(--tile));
+width:calc(var(--len) * var(--tile) + (var(--len) - 1) * var(--gap));margin-inline:auto;}
+@container wuboard (min-width:1px){
+#wu-root .grid{--tile:min(calc((100cqw - (var(--len) - 1) * var(--gap)) / var(--len)),
+calc((100cqh - 5 * var(--gap)) / 6),var(--tile-max));}
+}
+#wu-root .row{display:grid;grid-template-columns:repeat(var(--len),var(--tile));gap:var(--gap);}
+#wu-root .tile{width:var(--tile);height:var(--tile);display:grid;place-items:center;
+border:2px solid var(--tile-border);border-radius:6px;font-size:calc(var(--tile) * .52);
+font-weight:750;text-transform:uppercase;line-height:1;background:transparent;
+transition:border-color .12s,background-color .12s;}
 #wu-root .tile.filled{border-color:var(--tile-filled);animation:wuPop .12s var(--ease);}
 #wu-root .tile.correct{background:var(--green);border-color:var(--green);color:#fff;}
 #wu-root .tile.present{background:var(--yellow);border-color:var(--yellow);color:#fff;}
@@ -176,11 +210,16 @@ line-height:1;background:transparent;transition:border-color .12s,background-col
 30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
 @keyframes wuBounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-16px)}65%{transform:translateY(-6px)}}
 
-/* ---- result card: sits above the board only, never over the page header ---- */
-#wu-root .endwrap{position:absolute;inset:0;z-index:var(--z-end);display:none;place-items:center;
+/* ---- result card: sits above the board only, never over the page header ----
+   Flex with margin:auto rather than grid centring: on a short phone the card
+   can be taller than the board area, and auto margins then pin it to the top
+   and let it scroll instead of pushing its first lines off the screen. */
+#wu-root .endwrap{position:absolute;inset:0;z-index:var(--z-end);display:none;
+flex-direction:column;overflow:auto;overscroll-behavior:contain;
 padding:12px;background:color-mix(in srgb,var(--bg) 70%,transparent);
 backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:var(--r-lg);}
-#wu-root .endwrap.show{display:grid;animation:wuFade .2s var(--ease);}
+#wu-root .endwrap.show{display:flex;animation:wuFade .2s var(--ease);}
+#wu-root .endwrap>.endcard{margin:auto;}
 @keyframes wuFade{from{opacity:0}to{opacity:1}}
 #wu-root .endcard{background:var(--modal);border:1px solid var(--border);border-radius:var(--r-lg);
 padding:20px 18px;max-width:340px;width:100%;text-align:center;box-shadow:var(--sh-3);
@@ -196,21 +235,27 @@ padding:11px 15px;font-weight:700;font-size:13px;cursor:pointer;background:var(-
 #wu-root .endcard .ebtn svg{width:16px;height:16px;}
 #wu-root .end-msg{display:none;}
 
-/* ---- keyboard ---- */
-#wu-root .keyboard{display:flex;flex-direction:column;gap:6px;}
+/* ---- keyboard ----
+   Laid out like a phone's own keyboard: every letter key is the same width on
+   all three rows. Row two is nine keys, so it is indented by half a key on
+   each side; the padding that does it is (width + gap) / 20, worked out from
+   key = (width - 9 gaps) / 10 for the ten-key top row. ENTER and backspace
+   are a key and a half, which makes row three exactly as wide as row one. */
+#wu-root .keyboard{display:flex;flex-direction:column;gap:var(--kgap);}
 /* Holds the keyboard's three rows open until the script draws them, so the
-   guide below the game does not jump down a screen after first paint. */
-#wu-root .keyboard:empty:not(.kb-ready){min-height:calc(3 * clamp(46px,7.2vh,56px) + 12px);}
-#wu-root .kb-row{display:flex;justify-content:center;gap:5px;}
-#wu-root .key{flex:1 1 0;min-width:0;height:clamp(46px,7.2vh,56px);border:0;border-radius:7px;
-background:var(--key);color:var(--key-text);font-size:14px;font-weight:750;text-transform:uppercase;
+   board does not change size after first paint. */
+#wu-root .keyboard:empty:not(.kb-ready){min-height:calc(3 * var(--key-h) + 2 * var(--kgap));}
+#wu-root .kb-row{display:flex;justify-content:center;gap:var(--kgap);}
+#wu-root .kb-row:nth-child(2){padding-inline:calc(5% + var(--kgap) / 20);}
+#wu-root .key{flex:1 1 0;min-width:0;height:var(--key-h);border:0;border-radius:6px;
+background:var(--key);color:var(--key-text);font-size:19px;font-weight:700;text-transform:uppercase;
 cursor:pointer;display:grid;place-items:center;padding:0;transition:filter .12s,transform .06s;}
-#wu-root .key svg{width:20px;height:20px;}
-#wu-root .key:hover{filter:brightness(1.06);}
-#wu-root .key:active{transform:scale(.94);filter:brightness(.92);}
+#wu-root .key svg{width:22px;height:22px;}
+@media (hover:hover){#wu-root .key:hover{filter:brightness(1.06);}}
+#wu-root .key:active{transform:scale(.94);filter:brightness(.9);}
 #wu-root .key:focus-visible,#wu-root .tab:focus-visible,#wu-root .cbtn:focus-visible,
 #wu-root .ibtn:focus-visible,#wu-root .icon:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px;}
-#wu-root .key.wide{flex:1.6 1 0;font-size:11.5px;}
+#wu-root .key.wide{flex:1.5 1 0;font-size:12px;letter-spacing:.2px;}
 #wu-root .key.correct{background:var(--green);color:#fff;}
 #wu-root .key.present{background:var(--yellow);color:#fff;}
 #wu-root .key.absent{background:var(--key-absent);color:#fff;opacity:.75;}
@@ -226,7 +271,7 @@ border-radius:var(--r-sm);padding:9px 12px;font-weight:700;font-size:12px;cursor
 border:0;opacity:0;background:transparent;color:transparent;caret-color:transparent;font-size:16px;}
 
 #wu-root.wu-immersive{position:fixed;inset:0;z-index:var(--z-sheet);background:var(--bg);overflow:auto;}
-#wu-root.wu-immersive .app{height:100%;justify-content:center;}
+#wu-root.wu-immersive .app{height:100%;min-height:0;max-height:none;}
 
 #wu-root .toast{display:none;position:fixed;top:12%;left:50%;transform:translateX(-50%);
 background:var(--text);color:var(--bg);padding:12px 18px;border-radius:99px;font-weight:650;
@@ -649,29 +694,33 @@ text-align:center;padding:30px 10px;}
 #wu-root .mp-sb-r{grid-template-columns:18px 24px 1fr auto auto;gap:7px;padding:5px 6px;}
 #wu-root .mp-sb-r .pt{min-width:30px;}
 #wu-root .mp-sr,#wu-root .mp-scorekey{grid-template-columns:22px 26px 1fr 40px 48px;gap:6px;}
-/* The keyboard runs nearly edge to edge like a real phone keyboard. Everything
-   else keeps its padding, so only the keys widen. */
-#wu-root .app{padding:8px 4px 10px;}
-#wu-root .topbar,#wu-root .tabs,#wu-root .controls,#wu-root #banner,
-#wu-root .hintline,#wu-root .tp-clue,#wu-root .boardwrap{margin-left:6px;margin-right:6px;}
-/* The page header right above already says "Wordle Unlimited"; repeated here
-   it wrapped to two lines beside the icons and cost the board ~50px. It comes
-   back in full screen, where the page header is gone. */
-.topnav~main #wu-root .wu-brand{display:none;}
-.topnav~main #wu-root .topbar{min-height:38px;}
-#wu-root.wu-immersive .wu-brand{display:inline-block!important;}
-:fullscreen .wu-brand{display:inline-block!important;}
-#wu-root .keyboard{gap:5px;}
-#wu-root .keyboard:empty:not(.kb-ready){min-height:calc(3 * clamp(44px,6.8vh,54px) + 10px);}
-#wu-root .kb-row{gap:4px;}
-#wu-root .key{height:clamp(44px,6.8vh,54px);border-radius:6px;font-size:15px;}
-#wu-root .key.wide{font-size:11px;}
+/* A phone gets the keyboard nearly edge to edge, like its own keyboard: 4px
+   in from each side of a 375px screen gives 31px keys, the same as the NYT's.
+   Everything else keeps 8px so text does not touch the glass. */
+#wu-root .app{padding:4px 8px max(10px,env(safe-area-inset-bottom));gap:6px;}
+#wu-root .keyboard{margin-inline:-4px;}
+#wu-root{--kgap:5px;}
+#wu-root .key{font-size:18px;}
+#wu-root .key.wide{font-size:11.5px;}
+#wu-root .topbar{min-height:44px;gap:4px;}
+#wu-root .icons{gap:0;}
+#wu-root .icon{width:36px;height:36px;}
+#wu-root .icon svg{width:21px;height:21px;}
+/* The shell already fills the phone's screen, so "full screen" would change
+   nothing a player can see. The button stays on tablets and computers. */
+#wu-root #fsBtn{display:none;}
+#wu-root .controls{min-height:34px;}
+#wu-root .cbtn{min-height:34px;padding:7px 12px;}
+#wu-root .ibtn{width:34px;height:34px;}
+/* The Versus scoreboard and a challenge card sit above the board; capped so
+   a long room never squeezes the tiles below playable size. */
+#wu-root #banner{max-height:38%;overflow:auto;overscroll-behavior:contain;}
 #wu-root .modal{padding:18px;border-radius:var(--r-md);}
 /* Icon over a short label, like a phone tab bar. Icons alone left five
    unnamed buttons for screen readers and made players guess what each was. */
-#wu-root .tab{flex-direction:column;gap:2px;min-height:46px;padding:5px 2px;font-size:10.5px;
+#wu-root .tab{flex-direction:column;gap:2px;min-height:42px;padding:4px 2px;font-size:10.5px;
 letter-spacing:.1px;line-height:1.15;}
-#wu-root .tab svg{width:18px;height:18px;}
+#wu-root .tab svg{width:17px;height:17px;}
 #wu-root .tab .tab-live{position:absolute;top:2px;right:2px;padding:0 4px;font-size:9px;}
 #wu-root .statgrid{grid-template-columns:repeat(2,1fr);}
 #wu-root .tp-grid{grid-template-columns:1fr 1fr;}
@@ -685,6 +734,13 @@ letter-spacing:.1px;line-height:1.15;}
 #wu-root .tp-cat{flex:none;}
 #wu-root .tp-item{padding:10px;gap:9px;}
 #wu-root .tp-item .e{width:28px;height:28px;}
+}
+/* A short phone (iPhone SE with Safari's bars showing is ~553px) gives the
+   board everything it can spare: the mode tabs drop their icons. */
+@media (max-width:600px) and (max-height:640px){
+#wu-root .tab svg{display:none;}
+#wu-root .tab{min-height:32px;font-size:11.5px;}
+#wu-root .topbar{min-height:40px;}
 }
 @media (max-width:380px){
 #wu-root .tp-grid{grid-template-columns:1fr;}

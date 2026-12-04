@@ -38,6 +38,26 @@ export function siteVerificationTag() {
   return `<meta name="google-site-verification" content="${token}">`;
 }
 
+/**
+ * The AdSense publisher ids found in the code the site actually injects
+ * (head/footer scripts and ad slots), e.g. "pub-2843507890623203".
+ *
+ * ads.txt is built from these rather than typed in separately, so the file
+ * can never name a different account from the one serving the ads.
+ */
+export function adsensePublisherIds() {
+  const s = getSettings();
+  const sources = [s.inject.headScripts, s.inject.footScripts];
+  for (const slot of Object.values(s.ads || {})) {
+    if (slot && typeof slot === "object" && slot.enabled) sources.push(slot.html || "");
+  }
+  const ids = new Set();
+  for (const src of sources) {
+    for (const m of String(src || "").matchAll(/ca-(pub-\d{10,20})\b/g)) ids.add(m[1]);
+  }
+  return [...ids];
+}
+
 export function hasCustomCode() {
   const s = getSettings();
   return Boolean(

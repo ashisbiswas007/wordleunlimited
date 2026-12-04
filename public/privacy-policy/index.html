@@ -12,14 +12,14 @@
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/src/wordle.css?v=2ad1694223">
-<link rel="stylesheet" href="/src/site.css?v=2ad1694223">
+<link rel="stylesheet" href="/src/wordle.css?v=9cfc21655f">
+<link rel="stylesheet" href="/src/site.css?v=9cfc21655f">
 </head>
 <body>
 
 <header class="topnav">
   <div class="wrap">
-    <a class="logo" href="/"><b>Wordle</b>Unlimited</a>
+    <a class="logo" href="/"><b>Wordle</b> Unlimited</a>
     <nav>
       <a href="/">English</a>
       <a href="/wordle-uk/">UK</a>
@@ -39,10 +39,11 @@
 <main class="wrap prose" style="padding-top:26px;padding-bottom:20px">
   <p class="eyebrow">Legal</p>
   <h1>Privacy Policy</h1>
-  <p style="color:var(--muted)">Last updated 31 July 2026.</p>
+  <p style="color:var(--muted)">Last updated 4 December 2026.</p>
 
-  <p>Wordle Unlimited is a free word game. You do not need an account to play it, and we do not
-  sell or share personal data. This page explains exactly what is stored and where.</p>
+  <p>Wordle Unlimited is a free word game, paid for by advertising. You do not need an account
+  to play it, and we do not sell your personal data. This page explains exactly what is stored,
+  where, and which other companies are involved.</p>
 
   <h2>The short version</h2>
   <ul>
@@ -50,6 +51,10 @@
     <li>Signing in with Google is <b>optional</b>. If you do, your save file goes into a private folder in <b>your</b> Google Drive that only this app can see. We never see your other files.</li>
     <li>Multiplayer nicknames are temporary and disappear when the room ends.</li>
     <li>Challenge links contain the word inside the link itself — nothing is stored on a server.</li>
+    <li>Two Google services load on every page: <b>Google Analytics</b>, which counts visits, and
+    <b>Google AdSense</b>, which shows ads. Both use cookies. <a href="#advertising">Advertising</a>
+    and <a href="#analytics">Analytics</a> below say what they collect and how to switch
+    personalised ads off.</li>
   </ul>
 
   <h2>What is stored in your browser</h2>
@@ -83,12 +88,38 @@
   <h2>Server logs and abuse prevention</h2>
   <p>Like any website, our server briefly processes your IP address to deliver pages and to
   apply rate limits that stop abuse. We do not build profiles from it and we do not use it for
-  advertising.</p>
+  advertising. Pages reach you through Cloudflare, which also processes your IP address to
+  deliver them and to block attacks.</p>
+
+  <h2 id="advertising">Advertising (Google AdSense)</h2>
+  <p>This site shows ads served by Google AdSense. Google and its partners, as third-party
+  vendors, use cookies to serve ads based on your earlier visits to this site and to other
+  sites. Google's advertising cookies let it and its partners choose ads for you based on your
+  visits here and elsewhere on the internet.</p>
+  <p>You can turn personalised ads off in Google's
+  <a href="https://adssettings.google.com" target="_blank" rel="noopener">Ad Settings</a>, and
+  turn off other vendors' cookies for personalised advertising at
+  <a href="https://optout.aboutads.info" target="_blank" rel="noopener">aboutads.info</a> or
+  <a href="https://www.youronlinechoices.eu" target="_blank" rel="noopener">youronlinechoices.eu</a>.
+  How Google uses information from sites that show its ads is explained on
+  <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google's
+  own page</a>.</p>
+
+  <h2 id="analytics">Analytics (Google Analytics)</h2>
+  <p>We use Google Analytics to count visits and to see which pages and game modes are used.
+  It sets first-party cookies (named <code>_ga</code> and <code>_ga_</code> followed by an id)
+  to tell one visit from another, and sends Google your browser type, screen size, approximate
+  location and the pages you open. Google Analytics does not store your IP address. You can
+  block it with Google's
+  <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">opt-out
+  browser add-on</a>.</p>
 
   <h2>Cookies</h2>
-  <p>The game itself sets no tracking cookies. One cookie is used on the <code>/admin</code>
-  area to keep the site owner signed in. That is a strictly necessary cookie and is never set
-  for ordinary visitors.</p>
+  <p>The game itself sets no cookies; it keeps your progress in local storage, as described
+  above. One cookie is used on the <code>/admin</code> area to keep the site owner signed in.
+  That is a strictly necessary cookie and is never set for ordinary visitors.</p>
+  <p>Google AdSense and Google Analytics set their own cookies, described above. You can
+  delete or block cookies in your browser's settings, and the game still plays without them.</p>
 
   <h2>Children</h2>
   <p>The game is suitable for children and includes a kid mode with a filtered word list. There
@@ -96,14 +127,18 @@
   We do not knowingly collect personal information from anyone, including children.</p>
 
   <h2>Third parties</h2>
-  <p>The only third party involved is Google, and only if you choose to sign in for cloud save.
-  In that case Google's own <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy
-  policy</a> applies to their handling of your account. Share buttons open WhatsApp, Facebook or
-  Telegram in a new tab only when you tap them; nothing is sent to them otherwise.</p>
+  <p>Google provides three things here: Google AdSense (ads) and Google Analytics (visit
+  counts) on every page, and Google Drive for cloud save, only if you choose to sign in.
+  Google's own <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy
+  policy</a> applies to their handling of that data. Cloudflare delivers the site, as described
+  under server logs. Share buttons open WhatsApp, Facebook or Telegram in a new tab only when you
+  tap them; nothing is sent to them otherwise.</p>
 
   <h2>Your choices</h2>
   <ul>
-    <li>Play without signing in — this is the default and nothing leaves your device.</li>
+    <li>Play without signing in — this is the default, and your game progress never leaves your device.</li>
+    <li>Turn personalised ads off in Google's <a href="https://adssettings.google.com" target="_blank" rel="noopener">Ad Settings</a>.</li>
+    <li>Block Google Analytics with Google's <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">opt-out add-on</a>.</li>
     <li>Sign out of cloud save at any time in Settings.</li>
     <li>Clear your browser storage to erase everything the game remembers.</li>
     <li>Revoke Drive access from your Google account permissions page.</li>
@@ -124,6 +159,7 @@
       <a href="/">Wordle Unlimited</a>
       <a href="/wordle-uk/">Wordle UK</a>
       <a href="/id/">Wordle Indonesia</a>
+      <a href="/about/">About</a>
       <a href="/privacy-policy/">Privacy Policy</a>
       <a href="/disclaimer/">Disclaimer</a>
     </nav>
@@ -131,6 +167,6 @@
   </div>
 </footer>
 <script>document.getElementById("yr").textContent=new Date().getFullYear();</script>
-<script src="/src/nav.js?v=2ad1694223" defer></script>
+<script src="/src/nav.js?v=9cfc21655f" defer></script>
 </body>
 </html>

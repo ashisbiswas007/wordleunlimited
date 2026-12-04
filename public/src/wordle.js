@@ -1644,6 +1644,11 @@
     else { var k = e.key.toUpperCase(); if (/^[A-Z]$/.test(k)) handleKey(k); }
   });
 
+  // iOS Safari only plays a button's :active style while some touchstart
+  // listener exists. armExtended's listener is removed after the first touch,
+  // so without this the keys stopped visibly pressing after one tap.
+  document.addEventListener("touchstart", function () {}, { passive: true });
+
   if (typer) { typer.addEventListener("input", onTyperInput); typer.addEventListener("keydown", onTyperKey); resetTyper(); }
   var chWordEl = document.getElementById("chWord");
   if (chWordEl) {

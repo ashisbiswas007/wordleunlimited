@@ -96,6 +96,7 @@ function foot(scripts = "") {
       <a href="/wordle-uk/">Wordle UK</a>
       <a href="/id/">Wordle Indonesia</a>
       <a href="/topics/">All topics</a>
+      <a href="/about/">About</a>
       <a href="/privacy-policy/">Privacy Policy</a>
       <a href="/disclaimer/">Disclaimer</a>
     </nav>
@@ -117,6 +118,7 @@ function gameShell(brandSuffix) {
   return `<div id="wu-root">
   <div class="app">
     <div class="topbar">
+      <button class="icon wu-menu" data-nav-open aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div class="wu-brand"><span class="wu-brand-1">Wordle</span> <span class="wu-brand-2">${esc(brandSuffix)}</span></div>
       <div class="icons">
         <button class="icon" id="helpBtn" data-open="howtoModal" aria-label="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button>
@@ -265,7 +267,7 @@ export async function renderTopicPage(slug) {
     ],
   };
 
-  const html = `${head({ title, description, canonical })}
+  const html = `${head({ title, description, canonical }).replace("<body>", "<body class=\"has-game\">")}
 <main>
   <div class="wrap hero hero-below">
     <p class="eyebrow">Topic mode &middot; ${esc(topic.category)}</p>

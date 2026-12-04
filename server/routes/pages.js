@@ -8,7 +8,13 @@ import {
   inlineScriptHashes,
   extendCsp,
 } from "../lib/topic-pages.js";
-import { renderPage, applyInjections, hasCustomCode, invalidatePages } from "../lib/inject.js";
+import {
+  renderPage,
+  applyInjections,
+  hasCustomCode,
+  invalidatePages,
+  adsensePublisherIds,
+} from "../lib/inject.js";
 
 const SITEMAP_TTL_MS = 60 * 60 * 1000;
 let sitemapCache = { at: 0, xml: "" };
@@ -51,6 +57,7 @@ export default async function registerPageRoutes(app) {
     "/id/": "id/index.html",
     "/privacy-policy/": "privacy-policy/index.html",
     "/disclaimer/": "disclaimer/index.html",
+    "/about/": "about/index.html",
   };
 
   for (const [route, file] of Object.entries(STATIC_PAGES)) {
@@ -69,7 +76,7 @@ export default async function registerPageRoutes(app) {
   }
 
   /* Canonical trailing slashes — /wordle-uk and /wordle-uk/ must not both rank. */
-  const slashRedirects = ["/wordle-uk", "/id", "/topics", "/privacy-policy", "/disclaimer"];
+  const slashRedirects = ["/wordle-uk", "/id", "/topics", "/privacy-policy", "/disclaimer", "/about"];
   for (const from of slashRedirects) {
     app.get(from, (req, reply) => reply.redirect(`${from}/`, 301));
   }
@@ -86,6 +93,20 @@ export default async function registerPageRoutes(app) {
   for (const [from, to] of Object.entries(legacy)) {
     app.get(from, (req, reply) => reply.redirect(to, 301));
   }
+
+  /* ---------- ads.txt ----------
+     AdSense reads this before it serves ads on a domain, and shows "earnings at
+     risk" while it is missing. The line names the account that may sell ads
+     here; f08c47fec0942fa0 is Google's own certification id, the same for
+     every publisher. Built from the ad code the site already loads, so it
+     cannot drift from it; with no AdSense code configured it is a 404. */
+  app.get("/ads.txt", { logLevel: "silent" }, async (req, reply) => {
+    const ids = adsensePublisherIds();
+    if (!ids.length) return reply.callNotFound();
+    reply.type("text/plain; charset=utf-8");
+    reply.header("Cache-Control", "public, max-age=3600");
+    return ids.map((id) => `google.com, ${id}, DIRECT, f08c47fec0942fa0`).join("\n") + "\n";
+  });
 
   /* ---------- robots.txt ---------- */
   app.get("/robots.txt", { logLevel: "silent" }, async (req, reply) => {
@@ -166,7 +187,7 @@ ${xDefault}
       /* topics unavailable — still emit the core sitemap */
     }
 
-    for (const p of ["/privacy-policy/", "/disclaimer/"]) {
+    for (const p of ["/about/", "/privacy-policy/", "/disclaimer/"]) {
       entries.push(`  <url>
     <loc>${base}${p}</loc>
     <lastmod>${today}</lastmod>

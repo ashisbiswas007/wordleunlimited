@@ -9,7 +9,10 @@ body{margin:0;background:var(--bg);color:var(--text);
 a{color:var(--accent-ink)}
 img{max-width:100%;height:auto}
 
-.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+/* width:100% matters: <main> is a column flexbox, and a flex item with auto
+   side margins shrinks to fit its content instead of stretching. Without it
+   one wide child decides the width of the whole page. */
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:0 18px}
 .eyebrow{text-transform:uppercase;letter-spacing:1.6px;font-size:11px;font-weight:800;color:var(--accent-ink);margin:0 0 6px}
 h1{font-size:clamp(25px,6vw,38px);line-height:1.15;margin:0 0 14px;letter-spacing:-.5px}
 h2{font-size:clamp(20px,4.6vw,27px);line-height:1.25;margin:0 0 12px;letter-spacing:-.3px}
@@ -29,7 +32,11 @@ p{margin:0 0 14px}
 main{display:flex;flex-direction:column;}
 main>.ad-beforeGame{order:-3;}
 main>.gamehost{order:-2;}
-main>.ad-afterGame{order:-1;}
+/* The "after game" ad is not glued to the keyboard: an ad right under the
+   ENTER and backspace keys gets tapped by accident, and AdSense counts ads
+   placed against game controls as encouraging accidental clicks. It follows
+   the introduction instead, a screen away from the keys. */
+main>.ad-afterGame{order:0;}
 
 /* Not inline-flex with a gap: that renders the gap but leaves the text content
    as "WordleUnlimited", so anything reading the page — crawlers, screen
@@ -81,13 +88,25 @@ font-weight:600;font-size:15px}
 .badges span{font-size:11.5px;font-weight:700;background:var(--bg2);border:1px solid var(--border);
   border-radius:20px;padding:5px 11px;color:var(--muted)}
 
-.gamehost{padding:6px 0 10px}
+/* No side padding of its own: the game sets its own edges, and the keyboard
+   is meant to run almost to the glass on a phone. */
+.wrap.gamehost{padding:0}
+/* The page header already says "Wordle Unlimited", so the game's own bar
+   carries only its buttons. The name comes back where the header is gone:
+   in full screen, and on phones (below). */
+.topnav~main #wu-root .wu-brand{display:none}
+#wu-root.wu-immersive .wu-brand,:fullscreen #wu-root .wu-brand{display:block!important}
+#wu-root .wu-brand{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 section{padding:34px 0;border-top:1px solid var(--border)}
 /* The guide below the game is long (most of an 8,000px page on a phone). The
    browser skips laying out and painting a section until it nears the screen,
-   which takes that work off the first second of a visit. */
-main>.wrap>section{content-visibility:auto;contain-intrinsic-size:auto 640px}
+   which takes that work off the first second of a visit.
+   HEIGHT ONLY. The shorthand contain-intrinsic-size:auto 640px also set every
+   skipped section to 640px WIDE, which made the page 668px wide on a 375px
+   phone: the phone then zoomed the whole site out to fit, so the game, the
+   keyboard and the text all rendered small and thin. */
+main>.wrap>section{content-visibility:auto;contain-intrinsic-height:auto 640px}
 .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--accent);
   color:#fff;font-size:12px;font-weight:800;margin-right:9px;vertical-align:2px;flex:none}
 
@@ -152,6 +171,17 @@ details.faq p{margin:0 0 14px;color:var(--muted);font-size:14.5px}
 @media (max-width:760px){
   .topnav nav a{display:none}
   .navburger{display:grid}
+}
+/* A phone on a game page shows ONE bar, like an app: the game's own bar,
+   with the menu button, the name and the game buttons. The site header
+   would be a second bar of 56px taken straight out of the board. */
+@media (max-width:600px){
+  body.has-game .topnav{display:none}
+  body.has-game #wu-root{--shell-top:0px}
+  body.has-game #wu-root .wu-menu{display:grid}
+  body.has-game .topnav~main #wu-root .wu-brand{display:block}
+  /* An ad above the game would push the keyboard off the screen. */
+  body.has-game main>.ad-beforeGame{display:none}
 }
 @media (max-width:560px){
   .toc ol{columns:1}
